@@ -1,0 +1,40 @@
+name: ETU mail -> Gmail
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"    # her 5 dakikada bir (GitHub birkaç dakika geciktirebilir)
+  workflow_dispatch: {}       # Actions sekmesinden elle çalıştırmak için
+
+concurrency:
+  group: etu-mail
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Durum dosyasını geri yükle
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: seen-uids-${{ github.run_id }}
+          restore-keys: seen-uids-
+
+      - name: Yeni iletileri kopyala
+        env:
+          POP_USER: ${{ secrets.POP_USER }}
+          POP_PASS: ${{ secrets.POP_PASS }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASS: ${{ secrets.GMAIL_APP_PASS }}
+          POP_PORT: ${{ vars.POP_PORT || '995' }}
+        run: python3 pop3_to_gmail.py
+
+      - name: Durum dosyasını kaydet
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: seen-uids-${{ github.run_id }}
