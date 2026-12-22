@@ -12,7 +12,7 @@ concurrency:
 jobs:
   forward:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8      # yeniden denemelerle en kötü durumda ~5 dk sürebilir
     steps:
       - uses: actions/checkout@v4
 
@@ -24,6 +24,7 @@ jobs:
           restore-keys: seen-uids-
 
       - name: Yeni iletileri kopyala
+        timeout-minutes: 6    # durum dosyası kaydı için pay bırakır
         env:
           POP_USER: ${{ secrets.POP_USER }}
           POP_PASS: ${{ secrets.POP_PASS }}
